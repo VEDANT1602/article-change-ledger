@@ -1,0 +1,57 @@
+{
+  "pages": [
+    {
+      "cursor": "start",
+      "next_cursor": "p2",
+      "observed_at": 100,
+      "status": 200,
+      "articles": [
+        {
+          "url": "https://fictional.example/articles/a#intro",
+          "published_at": 10,
+          "html": "<h1>a</h1><p>Initial capacity plan.</p><script>tracking noise</script>"
+        },
+        {
+          "url": "https://fictional.example/articles/b#intro",
+          "published_at": 10,
+          "html": "<h1>b</h1><p>Queue snapshot.</p><script>tracking noise</script>"
+        }
+      ]
+    },
+    {
+      "cursor": "p2",
+      "next_cursor": "p3",
+      "observed_at": 200,
+      "status": 200,
+      "articles": [
+        {
+          "url": "https://fictional.example/articles/a#intro",
+          "published_at": 10,
+          "html": "<h1>a</h1><p>Revised capacity plan.</p><script>tracking noise</script>"
+        },
+        {
+          "url": "https://fictional.example/articles/c#intro",
+          "published_at": 10,
+          "html": "<h1>c</h1><p>New store constraint.</p><script>tracking noise</script>"
+        }
+      ]
+    },
+    {
+      "cursor": "p3",
+      "next_cursor": null,
+      "observed_at": 300,
+      "status": 200,
+      "articles": [
+        {
+          "url": "https://fictional.example/articles/d#intro",
+          "published_at": 10,
+          "html": "<h1>d</h1><p>Final planning note.</p><script>tracking noise</script>"
+        }
+      ]
+    }
+  ],
+  "fault": {
+    "page_index": 1,
+    "after_article": 1
+  }
+}

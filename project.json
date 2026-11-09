@@ -1,0 +1,17 @@
+{
+  "name": "article-change-ledger",
+  "title": "Article Change Ledger",
+  "source_collection": "KalyanM45/AI-Project-Gallery",
+  "source_entry_url": "https://github.com/KalyanM45/Article-Web-Scraping/blob/11b0faba69f22d9c740861e9bb284b890a0ebaad/README.md",
+  "skills": [
+    "Python",
+    "data engineering",
+    "retrieval preparation",
+    "FDE integration"
+  ],
+  "problem": "Can an ingestion job resume without losing or duplicating article revisions?",
+  "limitations": "Three fictional local HTTP-shaped pages contain four article URLs and five content revisions. Observation and publication times are integer fixture units. No articles were fetched from a publisher. The experiment tests checkpoint and transaction contracts, not throughput, HTML extraction quality or production availability. A SHA-256 digest binds extracted content bytes; it does not establish that an article is true.",
+  "test_command": "python -m unittest discover -s tests -v",
+  "run_command": "python run.py --output runs/local",
+  "test_count": 10
+}

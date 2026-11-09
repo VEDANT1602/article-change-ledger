@@ -1,0 +1,9 @@
+{
+  "original_pages": 3,
+  "expected_distinct_revisions": 5,
+  "baseline_retained_revisions": 3,
+  "guarded_retained_revisions": 5,
+  "guarded_duplicate_revisions": 0,
+  "guarded_final_cursor": null,
+  "calls_external_network": 0
+}

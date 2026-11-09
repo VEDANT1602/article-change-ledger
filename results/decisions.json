@@ -1,0 +1,55 @@
+{
+  "revisions": [
+    {
+      "url": "https://fictional.example/articles/a",
+      "digest": "9f0651fc851c0f5f50acc869783e1748c401f3533eaafd20f4535ec32f9cecd3",
+      "content": "a Initial capacity plan.",
+      "published_at": 10,
+      "observed_at": 100
+    },
+    {
+      "url": "https://fictional.example/articles/a",
+      "digest": "63f9c22c6945ef23b9f997dd13a7067b7f8cb507468de94c4ff4b62d4c4ac43e",
+      "content": "a Revised capacity plan.",
+      "published_at": 10,
+      "observed_at": 200
+    },
+    {
+      "url": "https://fictional.example/articles/b",
+      "digest": "e1bbeea873a05df7b40d68e490d38207396aedc275be1a11d80aa33a86bbf6cf",
+      "content": "b Queue snapshot.",
+      "published_at": 10,
+      "observed_at": 100
+    },
+    {
+      "url": "https://fictional.example/articles/c",
+      "digest": "50c244c62c5b593f30eeaee1d7a310fae89a52bc117b6a29c975e263c7211707",
+      "content": "c New store constraint.",
+      "published_at": 10,
+      "observed_at": 200
+    },
+    {
+      "url": "https://fictional.example/articles/d",
+      "digest": "2b5ab809b20cb80c54a7c61dcd199225f11bba7a492966a4ad165775d021c6c0",
+      "content": "d Final planning note.",
+      "published_at": 10,
+      "observed_at": 300
+    }
+  ],
+  "trace": [
+    {
+      "baseline": "advance-first",
+      "skipped_after_failure": "p3"
+    },
+    {
+      "guarded": "rolled_back",
+      "cursor_before": "p2",
+      "cursor_after": "p2"
+    }
+  ],
+  "baseline_current": {
+    "https://fictional.example/articles/a": "63f9c22c6945ef23b9f997dd13a7067b7f8cb507468de94c4ff4b62d4c4ac43e",
+    "https://fictional.example/articles/b": "e1bbeea873a05df7b40d68e490d38207396aedc275be1a11d80aa33a86bbf6cf",
+    "https://fictional.example/articles/d": "2b5ab809b20cb80c54a7c61dcd199225f11bba7a492966a4ad165775d021c6c0"
+  }
+}
