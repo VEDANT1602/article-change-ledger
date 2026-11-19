@@ -1,28 +1,20 @@
 # Article Change Ledger
 
-**A fetch is not complete until its content revisions and continuation commit together.**
+Suppose a crawler saves the first article on page two and stops before saving the rest. On restart, the cursor has to point to the first page that still needs work. Advancing it too soon silently drops articles. A second problem appears when an article changes at a URL the crawler already knows.
 
-I narrowed article collection to one failure that matters downstream: a page arrives, one article is written, and the process stops. An advance-first cursor skips the rest; overwriting by URL also erases earlier evidence. My approach is **validate → append revisions → commit continuation → admit identical retry**.
+The [SQLite ledger](core.py) writes content revisions and the next cursor in one transaction. It retains visible-text digests for each canonical URL. Replaying an identical page is safe. Conflicting content under a committed cursor, a missing page or a cursor loop stops ingestion.
 
-The independent SQLite implementation stores visible-text digests and preserves multiple revisions per canonical URL. It refuses changed content under an already committed cursor, missing pages and cursor loops. The [measured report](results/report.md) compares it with an explicit overwrite/advance-first baseline under one injected partial-page failure.
+In the three-page [input fixture](data/dataset.json), five distinct revisions should survive an interrupted fetch. The ledger kept all five with zero duplicates. The advance-first, overwrite-by-URL control retained three. These counts describe the injected failure in this local fixture. [Decision trace](results/decisions.json) · [Counts](results/metrics.json)
 
+The most revealing [regression test](tests/test_contracts.py#L31) is `test_partial_page_rolls_back_content_and_cursor`. It inspects the database after the failed write, before retrying the page.
 
-## Recorded result
+## Retry the interruption
 
-Across three authored pages, the ledger preserves **5/5 content revisions** with **0 duplicates**, versus **3/5** for the overwrite/advance-first control. The injected partial write rolls back both content and continuation. These are protocol outcomes from a local fixture.
-
-## Reproduce and inspect
-
-Python 3.11, CPU only. No API keys, paid services, provider calls, customer records or external data download.
+Python 3.11 and its built-in SQLite module are sufficient.
 
 ```bash
-python -m venv .venv
-# Activate the environment for your shell.
-python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 python run.py --output runs/local
 ```
 
-`core.py` contains the generator and actual comparison. `data/dataset.json` is the committed original input. `results/decisions.json` preserves the evaluated rows/traces. `results/metrics.json` and `results/report.md` state the measured outcomes. `results/manifest.json` binds core source, input, and output bytes with SHA-256. A fresh run writes to the requested directory and leaves committed results available for comparison.
-
-This is a new independent portfolio experiment. Its results do not establish historical employer/client outcomes, production adoption, or service scale. Read the [data card](docs/data-card.md) and [provenance](docs/provenance.md) before interpreting the numbers.
+[Data card](docs/data-card.md) · [Run manifest](results/manifest.json) · [Source and contribution notes](docs/provenance.md)
