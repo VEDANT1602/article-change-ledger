@@ -74,3 +74,11 @@ class IngestContracts(unittest.TestCase):
         self.assertEqual(5,metrics["guarded_retained_revisions"])
         self.assertEqual(3,metrics["baseline_retained_revisions"])
         self.assertEqual(0,metrics["guarded_duplicate_revisions"])
+
+    def test_inline_markup_keeps_the_visible_text_identity(self):
+        def record(html):
+            return core.article_record({'url': 'https://example.test/a', 'published_at': 1, 'html': html})
+        plain = record('<p>checkout time.</p><p>Next.</p>')
+        emphasized = record('<p>check<em>out</em> time.</p><p>Next.</p>')
+        self.assertEqual('checkout time. Next.', emphasized[2])
+        self.assertEqual(plain[1], emphasized[1])

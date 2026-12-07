@@ -21,11 +21,19 @@ class TextParser(HTMLParser):
         self.hidden = 0
         self.parts = []
 
+    # Block boundaries separate words; inline styling can split a single word.
+    blocks = {'article', 'aside', 'blockquote', 'br', 'div', 'footer', 'h1', 'h2', 'h3',
+              'h4', 'h5', 'h6', 'header', 'li', 'main', 'p', 'section', 'td', 'th', 'tr'}
+
     def handle_starttag(self, tag, attrs):
+        if not self.hidden and tag in self.blocks:
+            self.parts.append(' ')
         if tag in {"script", "style"}:
             self.hidden += 1
 
     def handle_endtag(self, tag):
+        if not self.hidden and tag in self.blocks:
+            self.parts.append(' ')
         if tag in {"script", "style"}:
             self.hidden = max(0, self.hidden - 1)
 
@@ -43,7 +51,8 @@ def article_record(article):
         raise ValueError("published_at must be nonnegative integer fixture time")
     parser = TextParser()
     parser.feed(article["html"])
-    content = " ".join(" ".join(parser.parts).split())
+    parser.close()
+    content = " ".join("".join(parser.parts).split())
     if not content:
         raise ValueError("article has no visible text")
     return url, hashlib.sha256(content.encode()).hexdigest(), content, published
@@ -155,14 +164,12 @@ def experiment(data):
                    "guarded_final_cursor": ledger.cursor, "calls_external_network": 0}
     finally:
         ledger.close()
-    report = f"""# Article ingestion decision
+    report = f'''# Restarting the article ledger
 
-Topic: content ingestion. Decision: preserve every observed content revision across a failed page and a retry.
+The committed pages contain {len(expected)} distinct URL/text revisions. The overwrite-by-URL control kept {metrics['baseline_retained_revisions']}. The transactional ledger kept {metrics['guarded_retained_revisions']} with {metrics['guarded_duplicate_revisions']} duplicates.
 
-The advance-first baseline moves its continuation before all article writes finish and overwrites older content. My implementation validates a page, commits its revisions and continuation in one SQLite transaction, then accepts retries only when the committed page digest agrees.
+The interrupted page updates an existing article before adding another. Advancing the cursor early loses the second article. Committing both article writes and the cursor together lets the retry start with the entire page. See the rollback trace in [decisions.json](decisions.json).
 
-The original three-page fixture contains {len(expected)} distinct URL/content revisions. The baseline retains {metrics['baseline_retained_revisions']}; the transactional ledger retains {metrics['guarded_retained_revisions']} with {metrics['guarded_duplicate_revisions']} duplicates. The injected partial page leaves the continuation unchanged and can be replayed. Raw revisions and rollback trace are in decisions.json.
-
-This is an orderly local transaction-failure simulation, not a network crawler or killed-process durability benchmark. HTML extraction is intentionally small; script/style text is ignored, but boilerplate discovery and dynamic pages remain unsolved. Next, I would test a real API's cursor and rate-limit semantics against recorded authorized responses.
-"""
+This run exercises local SQLite transactions and authored HTML. A live crawler would also depend on the provider's cursor guarantees.
+'''
     return metrics, {"revisions": rows, "trace": trace, "baseline_current": naive}, None, report

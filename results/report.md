@@ -1,9 +1,7 @@
-# Article ingestion decision
+# Restarting the article ledger
 
-Topic: content ingestion. Decision: preserve every observed content revision across a failed page and a retry.
+The committed pages contain 5 distinct URL/text revisions. The overwrite-by-URL control kept 3. The transactional ledger kept 5 with 0 duplicates.
 
-The advance-first baseline moves its continuation before all article writes finish and overwrites older content. My implementation validates a page, commits its revisions and continuation in one SQLite transaction, then accepts retries only when the committed page digest agrees.
+The interrupted page updates an existing article before adding another. Advancing the cursor early loses the second article. Committing both article writes and the cursor together lets the retry start with the entire page. See the rollback trace in [decisions.json](decisions.json).
 
-The original three-page fixture contains 5 distinct URL/content revisions. The baseline retains 3; the transactional ledger retains 5 with 0 duplicates. The injected partial page leaves the continuation unchanged and can be replayed. Raw revisions and rollback trace are in decisions.json.
-
-This is an orderly local transaction-failure simulation, not a network crawler or killed-process durability benchmark. HTML extraction is intentionally small; script/style text is ignored, but boilerplate discovery and dynamic pages remain unsolved. Next, I would test a real API's cursor and rate-limit semantics against recorded authorized responses.
+This run exercises local SQLite transactions and authored HTML. A live crawler would also depend on the provider's cursor guarantees.

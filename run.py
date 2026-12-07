@@ -14,7 +14,7 @@ def dump(path, value):
 def run(output):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
-    data = core.generate()
+    data = json.loads((ROOT / "data/dataset.json").read_bytes())
     metrics, raw, model, report = core.experiment(data)
     dump(output / "input.json", data)
     dump(output / "metrics.json", metrics)
